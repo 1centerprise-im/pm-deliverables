@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M&E System — Detailed Task Workflow</title>
+
+<!-- ===================== STYLES ===================== -->
+<style>
+/* ---------- Reset & Base ---------- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+@font-face {
+  font-family: 'Inter';
+  src: local('Inter'), local('DM Sans'), local('Segoe UI');
+  font-display: swap;
+}
+
+:root {
+  --primary-dark: #1a3a4a;
+  --primary-mid: #2a7a8a;
+  --primary-light: #d0e8ed;
+  --primary-bg: #eaf4f7;
+  --accent-teal: #1a8a7a;
+  --accent-gold: #b8943e;
+  --deliverable-bg: #fdf8ee;
+  --deliverable-border: #e0cc8a;
+  --deliverable-text: #8a7030;
+  --text-primary: #1a1a2e;
+  --text-secondary: #444;
+  --text-tertiary: #777;
+  --border: #d0d5dd;
+  --bg-page: #f5f6f8;
+  --white: #fff;
+  --radius: 9px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+  --transition: 0.25s ease;
+}
+
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ---------- Header ---------- */
+.page-header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, #1a4a5a 100%);
+  color: var(--white);
+  padding: 28px 40px 24px;
+  position: relative;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+.header-logo {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.header-logo svg { width: 40px; height: 40px; }
+.header-text { flex: 1; }
+.header-type {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.header-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+.header-subtitle {
+  font-size: 13px;
+  opacity: 0.75;
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* ---------- Language Toggle ---------- */
+.lang-toggle {
+  position: absolute;
+  top: 14px; right: 20px;
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+.lang-btn {
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  transition: all var(--transition);
+  letter-spacing: 0.5px;
+}
+.lang-btn.active {
+  background: rgba(255,255,255,0.2);
+  color: var(--white);
+}
+.lang-btn:hover:not(.active) {
+  background: rgba(255,255,255,0.1);
+}
+
+/* ---------- Russian Overlay ---------- */
+.ru-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.ru-overlay.visible { display: flex; }
+.ru-overlay-box {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 40px 50px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  max-width: 420px;
+}
+.ru-overlay-box h3 {
+  font-size: 18px;
+  color: var(--primary-dark);
+  margin-bottom: 8px;
+}
+.ru-overlay-box p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+.ru-close-btn {
+  padding: 8px 28px;
+  background: var(--primary-dark);
+  color: var(--white);
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.ru-close-btn:hover { background: var(--primary-mid); }
+
+/* ---------- Main Container ---------- */
+.main-container {
+  padding: 30px 20px 60px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---------- Fishbone Layout ---------- */
+.fishbone {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  min-width: max-content;
+  padding: 20px 40px 60px;
+  position: relative;
+}
+
+/* Spine line */
+.fishbone::before {
+  content: '';
+  position: absolute;
+  top: 38px;
+  left: 30px;
+  right: 30px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-mid), var(--accent-teal));
+  border-radius: 2px;
+  z-index: 0;
+}
+
+/* Arrow at the end of spine */
+.fishbone::after {
+  content: '';
+  position: absolute;
+  top: 30px;
+  right: 22px;
+  width: 0; height: 0;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-left: 16px solid var(--accent-teal);
+  z-index: 1;
+}
+
+/* ---------- Task Slot ---------- */
+.task-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+/* Connector from spine to task box */
+.task-slot::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--primary-mid);
+  border-radius: 2px;
+}
+
+/* Spine segment between slots */
+.spine-seg {
+  width: 28px;
+  height: 4px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  margin-top: 36px;
+}
+
+/* ---------- Task Box ---------- */
+.task-box {
+  width: 200px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  overflow: hidden;
+  transition: all var(--transition);
+  cursor: default;
+  box-shadow: var(--shadow-sm);
+}
+.task-box:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.task-box.open {
+  border-color: var(--primary-mid);
+  box-shadow: 0 2px 8px rgba(42,122,138,0.15);
+}
+
+.task-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--primary-dark);
+  color: var(--white);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition);
+}
+.task-header:hover {
+  background: #1f4555;
+}
+
+.t-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  border-radius: 5px;
+  background: rgba(255,255,255,0.2);
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.t-name {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.t-toggle {
+  width: 20px; height: 20px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition);
+  flex-shrink: 0;
+  line-height: 1;
+}
+.t-toggle:hover { background: rgba(255,255,255,0.3); }
+
+/* Task description (WHAT & WHY) */
+.task-desc {
+  display: none;
+  padding: 10px 12px 6px;
+  border-bottom: 1px solid #eee;
+}
+.task-box.open .task-desc { display: block; }
+.task-desc-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--primary-mid);
+  margin-bottom: 3px;
+}
+.task-desc p {
+  font-size: 10px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+/* ---------- Steps Branch (sub-tasks) ---------- */
+.steps-branch {
+  display: none;
+  padding: 8px 10px 10px;
+  flex-direction: column;
+  gap: 4px;
+  animation: expandV 0.3s ease;
+}
+.task-box.open .steps-branch { display: flex; }
+
+@keyframes expandV {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  transition: background var(--transition);
+}
+.step-item:hover { background: var(--primary-bg); }
+
+.step-num {
+  width: 18px; height: 18px;
+  border-radius: 4px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-text {
+  font-size: 10px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  flex: 1;
+}
+
+/* ---------- Deliverable Marker ---------- */
+.deliverable-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 50px;
+}
+.del-marker {
+  position: relative;
+  background: var(--deliverable-bg);
+  border: 1.5px solid var(--deliverable-border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  max-width: 180px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.del-marker::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 8px solid var(--deliverable-border);
+}
+.del-label {
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent-gold);
+  margin-bottom: 3px;
+}
+.del-text {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--deliverable-text);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* ---------- Final Endpoint ---------- */
+.endpoint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: 24px;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.endpoint-dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent-teal);
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 2px var(--accent-teal);
+  margin-bottom: 10px;
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border);
+  background: var(--white);
+}
+
+/* ---------- Print Styles ---------- */
+@media print {
+  .task-box .steps-branch { display: flex !important; }
+  .task-box .task-desc { display: block !important; }
+  .lang-toggle { display: none; }
+  .main-container { overflow: visible; }
+  .fishbone { flex-wrap: wrap; min-width: auto; }
+  body { background: #fff; }
+  .task-box { break-inside: avoid; }
+}
+
+/* ---------- Mobile / Vertical Stack ---------- */
+@media (max-width: 900px) {
+  .page-header { padding: 20px 16px; }
+  .header-title { font-size: 17px; }
+  .header-subtitle { font-size: 11px; }
+  .lang-toggle { position: static; margin-top: 12px; }
+  .header-inner { flex-wrap: wrap; }
+
+  .main-container { padding: 16px 8px 40px; overflow-x: visible; }
+
+  .fishbone {
+    flex-direction: column;
+    align-items: stretch;
+    min-width: auto;
+    padding: 10px 0;
+    gap: 0;
+  }
+  .fishbone::before {
+    top: 0; bottom: 0;
+    left: 28px; right: auto;
+    width: 4px; height: auto;
+  }
+  .fishbone::after {
+    top: auto; bottom: 0;
+    left: 21px; right: auto;
+    border-top: 12px solid transparent;
+    border-bottom: none;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 16px solid var(--accent-teal);
+  }
+
+  .task-slot {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    padding-left: 14px;
+  }
+  .task-slot::before {
+    width: 14px; height: 3px;
+    margin-top: 20px;
+  }
+  .task-box { width: 100%; max-width: 500px; }
+
+  .spine-seg {
+    width: 3px; height: 20px;
+    margin: 0 0 0 27px;
+    align-self: auto;
+  }
+
+  .deliverable-slot {
+    margin: 8px 0 8px 50px;
+    align-self: auto;
+  }
+  .del-marker::before {
+    top: 50%; left: -8px; right: auto;
+    transform: translateY(-50%);
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: 8px solid var(--deliverable-border);
+    border-left: none;
+  }
+
+  .endpoint {
+    margin: 10px 0 0 20px;
+    flex-direction: row;
+    gap: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="page-header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="90" height="90" rx="12" fill="#1a2a3a"/>
+        <path d="M20 75 L50 15 L80 75" fill="none" stroke="#c0392b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="15" y="70" width="70" height="8" rx="3" fill="#c0392b"/>
+        <text x="28" y="62" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="#fff">I</text>
+        <text x="52" y="62" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="#fff">M</text>
+      </svg>
+    </div>
+    <div class="header-text">
+      <div class="header-type">Consultancy — Firm-Level Assignment</div>
+      <h1 class="header-title">Detailed Task Workflow</h1>
+      <p class="header-subtitle">M&E System for the Strategic Roadmap of Impact Source Hubs</p>
+    </div>
+  </div>
+  <!-- Language Toggle -->
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
+  </div>
+</header>
+
+<!-- Russian Overlay -->
+<div class="ru-overlay" id="ruOverlay">
+  <div class="ru-overlay-box">
+    <h3>Russian version coming soon</h3>
+    <p>Русская версия скоро будет доступна</p>
+    <button class="ru-close-btn" onclick="closeLangOverlay()">OK</button>
+  </div>
+</div>
+
+<!-- ===================== FISHBONE DIAGRAM ===================== -->
+<div class="main-container">
+  <div class="fishbone" id="fishbone">
+
+    <!-- ===== TASK 1: Inception & Desk Review ===== -->
+    <div class="task-slot">
+      <div class="task-box open" id="task1">
+        <div class="task-header" onclick="toggleTask('task1')">
+          <span class="t-num">1</span>
+          <span class="t-name">Inception & Desk Review</span>
+          <button class="t-toggle" aria-label="Toggle task details">−</button>
+        </div>
+        <div class="task-desc">
+          <div class="task-desc-label">What</div>
+          <p>Orient yourself fully before producing anything — read all key documents, map what data already exists, and agree the methodology with stakeholders.</p>
+          <div class="task-desc-label">Why</div>
+          <p>Every design decision in Tasks 2–6 depends on understanding what the Roadmap actually requires and who holds what data.</p>
+        </div>
+        <div class="steps-branch">
+          <div class="step-item"><span class="step-num">1</span><span class="step-text">Read Annex 3 cover-to-cover. Extract every measurable target: Pillar / Target / Deadline / Implementer.</span></div>
+          <div class="step-item"><span class="step-num">2</span><span class="step-text">Review existing TVET reporting formats. Ask Ilmhona what data they already collect.</span></div>
+          <div class="step-item"><span class="step-num">3</span><span class="step-text">Hold orientation meetings with TVET Committee and TWG. Confirm scope and pilot site access.</span></div>
+          <div class="step-item"><span class="step-num">4</span><span class="step-text">Write the methodology section — one paragraph per task — locking in your approach before reviewers can dispute it.</span></div>
+          <div class="step-item"><span class="step-num">5</span><span class="step-text">Compile into the Inception Report. Max 15 pages. Annex the document review list.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- Deliverable after Task 1 -->
+    <div class="deliverable-slot">
+      <div class="del-marker">
+        <div class="del-label">Deliverable</div>
+        <div class="del-text">Inception Report & Work Plan | Desk Review Summary</div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- ===== TASK 2: M&E Framework Development ===== -->
+    <div class="task-slot">
+      <div class="task-box" id="task2">
+        <div class="task-header" onclick="toggleTask('task2')">
+          <span class="t-num">2</span>
+          <span class="t-name">M&E Framework Development</span>
+          <button class="t-toggle" aria-label="Toggle task details">+</button>
+        </div>
+        <div class="task-desc">
+          <div class="task-desc-label">What</div>
+          <p>Build the logical backbone of the M&E system — Theory of Change, results hierarchy, and a SMART indicator list.</p>
+          <div class="task-desc-label">Why</div>
+          <p>Without a coherent framework, data collection is random. Every piece of data must answer a specific question about Roadmap progress.</p>
+        </div>
+        <div class="steps-branch">
+          <div class="step-item"><span class="step-num">1</span><span class="step-text">Start from the 3 Annex 3 pillars. Write the if-then logic for each.</span></div>
+          <div class="step-item"><span class="step-num">2</span><span class="step-text">Map targets to result levels: 80% employment = Outcome; 40% internships = Output.</span></div>
+          <div class="step-item"><span class="step-num">3</span><span class="step-text">Write SMART indicators — max 15–20. At least 30% outcome-level. Include gender and sector disaggregation.</span></div>
+          <div class="step-item"><span class="step-num">4</span><span class="step-text">For each: define baseline, target, data source, frequency, and responsible party.</span></div>
+          <div class="step-item"><span class="step-num">5</span><span class="step-text">Compile into Results Matrix. Write one-page Indicator Reference Sheet per key indicator.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- Deliverable after Task 2 -->
+    <div class="deliverable-slot">
+      <div class="del-marker">
+        <div class="del-label">Deliverable</div>
+        <div class="del-text">Draft M&E Framework (Results Matrix + Indicator List)</div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- ===== TASK 3: Tool Development ===== -->
+    <div class="task-slot">
+      <div class="task-box" id="task3">
+        <div class="task-header" onclick="toggleTask('task3')">
+          <span class="t-num">3</span>
+          <span class="t-name">Tool Development</span>
+          <button class="t-toggle" aria-label="Toggle task details">+</button>
+        </div>
+        <div class="task-desc">
+          <div class="task-desc-label">What</div>
+          <p>Design the practical instruments that collect the data — surveys, tracking forms, templates, and dashboards.</p>
+          <div class="task-desc-label">Why</div>
+          <p>A framework without tools is a theory. Poorly designed tools produce garbage data regardless of how well the framework is designed.</p>
+        </div>
+        <div class="steps-branch">
+          <div class="step-item"><span class="step-num">1</span><span class="step-text">Design for the weakest context first — Shugnan, offline, paper — then adapt upward.</span></div>
+          <div class="step-item"><span class="step-num">2</span><span class="step-text">Every question on every form must connect to at least one indicator in the Results Matrix.</span></div>
+          <div class="step-item"><span class="step-num">3</span><span class="step-text">Keep forms short: max 15 questions for graduate surveys, max 12 for employer surveys.</span></div>
+          <div class="step-item"><span class="step-num">4</span><span class="step-text">Dashboard: Excel, offline-compatible, conditional formatting green/amber/red vs targets.</span></div>
+          <div class="step-item"><span class="step-num">5</span><span class="step-text">User Guide in Tajik (primary) and English (reference). Step-by-step with screenshots.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- Deliverable after Task 3 -->
+    <div class="deliverable-slot">
+      <div class="del-marker">
+        <div class="del-label">Deliverable</div>
+        <div class="del-text">Complete M&E Toolkit (Templates and Data-Collection Tools)</div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- ===== TASK 4: Capacity Building & Orientation ===== -->
+    <div class="task-slot">
+      <div class="task-box" id="task4">
+        <div class="task-header" onclick="toggleTask('task4')">
+          <span class="t-num">4</span>
+          <span class="t-name">Capacity Building & Orientation</span>
+          <button class="t-toggle" aria-label="Toggle task details">+</button>
+        </div>
+        <div class="task-desc">
+          <div class="task-desc-label">What</div>
+          <p>Train the people who will actually run the M&E system after the consultant leaves — TWG members, Ilmhona staff, TVET coordinators, and ISH focal points.</p>
+          <div class="task-desc-label">Why</div>
+          <p>A system is only as good as the people operating it. This is the most common failure mode of consultant-built M&E systems.</p>
+        </div>
+        <div class="steps-branch">
+          <div class="step-item"><span class="step-num">1</span><span class="step-text">Run a 10-question capacity assessment before training to pitch sessions at the right level.</span></div>
+          <div class="step-item"><span class="step-num">2</span><span class="step-text">Build RACI matrix — make roles explicit before anyone enters the room.</span></div>
+          <div class="step-item"><span class="step-num">3</span><span class="step-text">Session 1 (TWG + Ilmhona): data interpretation, dashboard use, decision-making with M&E data.</span></div>
+          <div class="step-item"><span class="step-num">4</span><span class="step-text">Session 2 (TVET + ISH): form-filling, quality checks, submission timelines. Hands-on only.</span></div>
+          <div class="step-item"><span class="step-num">5</span><span class="step-text">Run 3 scenario exercises so participants practice using data, not just collecting it.</span></div>
+          <div class="step-item"><span class="step-num">6</span><span class="step-text">All materials in Tajik. Include a glossary of M&E terms.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- Deliverable after Task 4 -->
+    <div class="deliverable-slot">
+      <div class="del-marker">
+        <div class="del-label">Deliverable</div>
+        <div class="del-text">Training Materials | Training Summary Report</div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- ===== TASK 5: Pilot Testing & Refinement ===== -->
+    <div class="task-slot">
+      <div class="task-box" id="task5">
+        <div class="task-header" onclick="toggleTask('task5')">
+          <span class="t-num">5</span>
+          <span class="t-name">Pilot Testing & Refinement</span>
+          <button class="t-toggle" aria-label="Toggle task details">+</button>
+        </div>
+        <div class="task-desc">
+          <div class="task-desc-label">What</div>
+          <p>Deploy all tools at three pilot sites with real staff and real data. Find what breaks. Fix it.</p>
+          <div class="task-desc-label">Why</div>
+          <p>No tool survives first contact with the field unchanged. Piloting prevents problems from corrupting the full rollout.</p>
+        </div>
+        <div class="steps-branch">
+          <div class="step-item"><span class="step-num">1</span><span class="step-text">Dushanbe: sit with coordinator, walk through each tool, time the forms, collect data for 10 graduates.</span></div>
+          <div class="step-item"><span class="step-num">2</span><span class="step-text">Panjakent: same protocol. Document differences in staff confidence and data availability.</span></div>
+          <div class="step-item"><span class="step-num">3</span><span class="step-text">Shugnan: paper and offline Excel only. Test paper-to-Excel transfer via WhatsApp. If it fails, redesign the protocol on the spot.</span></div>
+          <div class="step-item"><span class="step-num">4</span><span class="step-text">Cross-site scorecard: Tool / Completion Rate / Issues per site.</span></div>
+          <div class="step-item"><span class="step-num">5</span><span class="step-text">Refine all tools based on findings. Pilot report: honest, with a problem table — Site / Tool / Problem / Root Cause / Solution Applied.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- Deliverable after Task 5 -->
+    <div class="deliverable-slot">
+      <div class="del-marker">
+        <div class="del-label">Deliverable</div>
+        <div class="del-text">Revised M&E Framework and Toolkit | Pilot Testing Report</div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- ===== TASK 6: Final M&E System & Reporting Mechanism ===== -->
+    <div class="task-slot">
+      <div class="task-box" id="task6">
+        <div class="task-header" onclick="toggleTask('task6')">
+          <span class="t-num">6</span>
+          <span class="t-name">Final M&E System & Reporting</span>
+          <button class="t-toggle" aria-label="Toggle task details">+</button>
+        </div>
+        <div class="task-desc">
+          <div class="task-desc-label">What</div>
+          <p>Convert the field-validated M&E system into its permanent form. Document everything. Formally transfer ownership.</p>
+          <div class="task-desc-label">Why</div>
+          <p>The Manual and Review Mechanism are what remain after the consultant departs. They ARE the system.</p>
+        </div>
+        <div class="steps-branch">
+          <div class="step-item"><span class="step-num">1</span><span class="step-text">Write the M&E Operational Manual — 5 sections: system overview / indicator sheets / data collection procedures / quality assurance / reporting and review cycles.</span></div>
+          <div class="step-item"><span class="step-num">2</span><span class="step-text">Write for someone who has never met the consultant. Every procedure self-explanatory.</span></div>
+          <div class="step-item"><span class="step-num">3</span><span class="step-text">Roadmap Performance Review Mechanism: attach to an existing TWG meeting — not a new one. Define quarterly agenda template, decision log format, and escalation path for missed targets.</span></div>
+          <div class="step-item"><span class="step-num">4</span><span class="step-text">Finalize all toolkit in bilingual Tajik/English.</span></div>
+          <div class="step-item"><span class="step-num">5</span><span class="step-text">Draft Final Report, present to all stakeholders, run formal handover session.</span></div>
+          <div class="step-item"><span class="step-num">6</span><span class="step-text">Sign the handover note. The assignment is complete.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spine-seg"></div>
+
+    <!-- Final Deliverable -->
+    <div class="deliverable-slot">
+      <div class="del-marker" style="max-width: 220px;">
+        <div class="del-label">Final Deliverable</div>
+        <div class="del-text">Final M&E Manual + Toolkit | Performance Review Mechanism | Final Report + Presentation</div>
+      </div>
+    </div>
+
+    <!-- Endpoint -->
+    <div class="endpoint">
+      <div class="endpoint-dot"></div>
+    </div>
+
+  </div><!-- /fishbone -->
+</div><!-- /main-container -->
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="page-footer">
+  M&E System for the Strategic Roadmap of Impact Source Hubs — Task Workflow Diagram
+</footer>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+/* ---------- Expand / Collapse ---------- */
+function toggleTask(id) {
+  const box = document.getElementById(id);
+  const btn = box.querySelector('.t-toggle');
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? '−' : '+';
+}
+
+/* ---------- Language Toggle ---------- */
+function setLang(lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  if (lang === 'ru') {
+    document.getElementById('ruOverlay').classList.add('visible');
+  }
+}
+function closeLangOverlay() {
+  document.getElementById('ruOverlay').classList.remove('visible');
+  // Reset to EN
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === 'en');
+  });
+}
+</script>
+
+</body>
+</html>
